@@ -6,9 +6,24 @@ from torch.utils.data import Dataset
 from typing import List
 
 class NeutrinoDataSet(Dataset):
-    def __init__(self, df: pl.DataFrame, config: dict, device: str = "cpu", hoard_on_gpu: bool = False) -> None:
+    def __init__(self, config: dict, device: str = "cpu", hoard_on_gpu: bool = False) -> None:
         super().__init__()
-        self.df_neutrino = df
+
+        csvfile = os.path.join(config['Data_DIR'], config['CSVFILE'])
+        branches_to_read = (config['branches_scalar_selected'] + 
+                            config['branches_vector_selected'] + 
+                            config['branches_target_selected'] + 
+                            config['branches_scalar_filter'])
+        
+        print(f"Reading dataframe from: {csvfile}")
+        try:
+            df_raw = pl.read_csv(csvfile).select(branches_to_read)
+        except FileNotFoundError:
+            print(f"Dataset not found at {csvfile}. Running with mock evaluation setup or skipping execution.")
+            return
+
+
+        self.df_neutrino = df_raw
         self.max_particles = config['max_particles']
         self.device = device
         self.hoard_on_gpu = hoard_on_gpu

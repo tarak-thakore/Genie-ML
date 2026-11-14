@@ -84,4 +84,14 @@ def plot_residuals(true_vals, pred_vals, title='Resolution', xlabel='Residual', 
     
     if xlim:
         plt.xlim(xlim)
-    plt.show()
+
+
+def main():
+    '''
+    load the onfig
+    '''
+    pass
+
+
+if __name__=='__main__':
+    main()

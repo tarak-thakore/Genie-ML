@@ -3,3 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+*.pth
+*.png
+*.jpg
+*.pdf

@@ -1,0 +1,27 @@
+BASE_DIR: 'C:\Users\Tarak\code\Genie-ML'
+Data_DIR: 'C:\Users\Tarak\ML_datasets\neutrino_datasets'
+CSVFILE: 'dune_atmo_genie_300k_dcosines_angles.csv'
+B2_Download: false
+using_colab: false
+max_particles: 20
+branches_scalar_selected:
+  - 'lep_mom_truth'
+  - 'genie_no_primaries'
+branches_scalar_filter:
+  - 'ccnc_truth'
+branches_vector_selected:
+  - 'genie_Eng'
+  - 'genie_Px'
+  - 'genie_Py'
+  - 'genie_Pz'
+branches_target_selected:
+  - 'enu_truth'
+  - 'nu_dcosx_truth'
+  - 'nu_dcosy_truth'
+  - 'nu_dcosz_truth'
+  - 'nuPDG_truth'
+train_model: true
+batch_size: 512
+learning_rate: 0.001
+epochs: 25
+model_save_name: 'mymodel_dir_norm.pth'
