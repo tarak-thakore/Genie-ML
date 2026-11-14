@@ -24,4 +24,5 @@ train_model: true
 batch_size: 512
 learning_rate: 0.001
 epochs: 25
+seed: 2126
 model_save_name: 'mymodel_dir_norm.pth'

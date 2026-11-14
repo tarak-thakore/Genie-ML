@@ -5,11 +5,12 @@ import math
 import torch
 import polars as pl
 import argparse
-from torch.utils.data import DataLoader, random_split
+#from torch.utils.data import DataLoader, random_split
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
 
 from src.data.dataset import NeutrinoDataSet
+from src.data.dataloader import get_dataloaders
 from src.models.model import NeutrinoTransformer
 from src.training.engine import train_loop, validate_loop
 
@@ -24,16 +25,8 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dataset = NeutrinoDataSet(config, device=device, hoard_on_gpu=True)
 
-    total_size = len(dataset)
-    train_size = math.ceil(0.70 * total_size)
-    val_size = math.ceil(0.20 * total_size)
-    holdout_size = total_size - train_size - val_size
-    
-    train_dataset, val_dataset, _ = random_split(dataset, [train_size, val_size, holdout_size])
-
-    train_dataloader = DataLoader(train_dataset, batch_size=config['batch_size'], shuffle=True)
-    val_dataloader = DataLoader(val_dataset, batch_size=config['batch_size'], shuffle=False)
-
+    train_dataloader,val_dataloader,_ = get_dataloaders(dataset,config['batch_size'],config['seed'])
+        
     model = NeutrinoTransformer(
         num_particle_features=4,
         num_global_features=len(config['branches_scalar_selected']),
@@ -46,6 +39,7 @@ def main():
     criterion_reg = torch.nn.MSELoss()
     criterion_class = torch.nn.CrossEntropyLoss()
 
+    print("Begin training")
     for epoch in range(config['epochs']):
         train_loss, train_reg, train_class = train_loop(
             train_dataloader, model, optimizer, criterion_reg, criterion_class, device,
@@ -56,6 +50,12 @@ def main():
             config['branches_vector_selected'], config['branches_scalar_selected'], config['branches_target_selected']
         )
         print(f"Epoch {epoch+1:02d}: Train Loss={train_loss:.4f} | Val Loss={val_loss:.4f}")
+
+    print("Training Completed")
+    model_save_path = config['BASE_DIR'] +'/' + config['model_save_name']
+    # Save the model weights
+    torch.save(model.state_dict(), model_save_path)
+    print(f"Model weights saved to {model_save_path}")
 
 if __name__ == "__main__":
     main()

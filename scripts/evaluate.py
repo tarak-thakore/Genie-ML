@@ -1,9 +1,18 @@
 import os
+import sys
 import torch
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import confusion_matrix
+import argparse
+import yaml
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
+
+from src.data.dataset import NeutrinoDataSet
+from src.data.dataloader import get_dataloaders
+from src.models.model import NeutrinoTransformer
 
 def save_model_weights(model, filepath):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -16,6 +25,27 @@ def load_model_weights(model, filepath, device='cpu'):
     model.load_state_dict(torch.load(filepath, map_location=torch.device(device)))
     print(f"Model weights loaded from {filepath}")
     return model
+
+def get_predictions(config,dataloader, model, device):
+    model.eval() # Set the model to evaluation mode
+    all_pred_p4 = []
+    all_pred_flavor = []
+
+    with torch.no_grad(): # Disable gradient calculation
+        for batch_idx, batch in enumerate(dataloader):
+            # Move batch data to the correct device
+            particles = torch.stack([batch[col].to(device) for col in config['branches_vector_selected']], dim=-1)
+            scalars = torch.stack([batch[col].to(device) for col in config['branches_scalar_selected']], dim=-1)
+            padding_mask = batch["attention_mask"].to(device)
+
+            # Forward pass
+            pred_p4, pred_flavor = model(particles, scalars, padding_mask)
+
+            all_pred_p4.append(pred_p4.cpu())
+            all_pred_flavor.append(pred_flavor.cpu())
+
+    # Concatenate all predictions into single tensors
+    return torch.cat(all_pred_p4), torch.cat(all_pred_flavor)    
 
 def evaluate_classifier(true_labels, predicted_logits, class_names=None):
     if class_names is None:
@@ -87,11 +117,43 @@ def plot_residuals(true_vals, pred_vals, title='Resolution', xlabel='Residual', 
 
 
 def main():
-    '''
-    load the onfig
-    '''
-    pass
+  parser = argparse.ArgumentParser(description='Train Neutrino Transformer Model')
+  parser.add_argument('--config', type=str, default='./config/config.yaml',
+                      help='Path to the YAML configuration file (default: ./config/config.yaml)')
+  args = parser.parse_args()
+  with open(args.config, 'r') as f:
+      config = yaml.safe_load(f)
 
+  device = "cuda" if torch.cuda.is_available() else "cpu"
 
+  dataset = NeutrinoDataSet(config, device=device, hoard_on_gpu=True)
+  _,_,test_dataloader = get_dataloaders(dataset,config['batch_size'],config['seed'])
+      
+  model = NeutrinoTransformer(
+      num_particle_features=4,
+      num_global_features=len(config['branches_scalar_selected']),
+      d_model=128,
+      num_classes=3,
+      num_layers=5
+  ).to(device)
+
+  try:
+    model_save_path = config['BASE_DIR'] +'/' + config['model_save_name']
+    # Load the model weights
+    if device == 'cpu':
+      model.load_state_dict(torch.load(model_save_path, map_location=torch.device('cpu')))
+    else:
+      model.load_state_dict(torch.load(model_save_path))
+
+      print(f'Model weights loaded from {model_save_path}')
+  except FileNotFoundError:
+     print(f'Model weights not found at {model_save_path}. Skipping loading.')
+
+  # Get predictions for the holdout set
+  test_pred_p4, test_pred_flavor = get_predictions(config,test_dataloader, model, device)
+
+  print(f"Shape of holdout regression predictions: {test_pred_p4.shape}")
+  print(f"Shape of holdout classification predictions: {test_pred_flavor.shape}")
+  
 if __name__=='__main__':
     main()
