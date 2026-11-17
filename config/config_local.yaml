@@ -1,8 +1,10 @@
 BASE_DIR: 'C:\Users\Tarak\code\Genie-ML'
 Data_DIR: 'C:\Users\Tarak\ML_datasets\neutrino_datasets'
+CLOUD_DATA_DIR: '/root/ml_data/neutrino_datasets/'   # Used when using_colab is false
 CSVFILE: 'dune_atmo_genie_300k_dcosines_angles.csv'
-B2_Download: false
+
 using_colab: false
+
 max_particles: 20
 branches_scalar_selected:
   - 'lep_mom_truth'
@@ -26,3 +28,10 @@ learning_rate: 0.001
 epochs: 25
 seed: 2126
 model_save_name: 'mymodel_dir_norm.pth'
+
+#B2-download-specifics
+B2_Download: false
+B2_ENDPOINT_URL: 'https://s3.us-east-005.backblazeb2.com'
+B2_REGION_NAME: 'us-east-005'
+B2_BUCKET_NAME: 'TS-001'
+B2_ARCHIVE_FILE: 'neutrino_data/dune_atmo_genie_300k_dcosines_angles.csv.tar.gz'
