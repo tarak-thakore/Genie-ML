@@ -21,18 +21,18 @@ def Download_BlackBlaze_Data():
   with open(args.config, 'r') as f:
     config = yaml.safe_load(f)
 
-  data_dir = config["Data_DIR"] if config.get("using_colab", False) else config.get("CLOUD_DATA_DIR", "./data/")
+  data_dir = config["data_dir"] if config.get("using_colab", False) else config.get("cloud_data_dir", "./data/")
   os.makedirs(data_dir, exist_ok=True)
 
-  final_csv_path = os.path.join(data_dir, config["CSVFILE"])
+  final_csv_path = os.path.join(data_dir, config["csvfile"])
 
   if os.path.exists(final_csv_path):
     size_mb = os.path.getsize(final_csv_path) / (1024 * 1024)
     print(f"Dataset already available at: {final_csv_path} ({size_mb:.2f} MB). Skipping download.")
     return final_csv_path
 
-  if not config.get("B2_Download", False):
-    raise FileNotFoundError(f"Dataset not found at {final_csv_path} and B2_Download is disabled.")
+  if not config.get("b2_download", False):
+    raise FileNotFoundError(f"Dataset not found at {final_csv_path} and b2_download is disabled.")
 
   load_dotenv()
 
@@ -43,10 +43,10 @@ def Download_BlackBlaze_Data():
   if not B2_KEY_ID or not B2_APPLICATION_KEY:
       raise ValueError("Missing Backblaze credentials. Ensure B2_KEY_ID and B2_KEY are set.")
 
-  endpoint_url = config["B2_ENDPOINT_URL"]
-  region_name = config["B2_REGION_NAME"]
-  bucket_name = config["B2_BUCKET_NAME"]
-  archive_key = config["B2_ARCHIVE_FILE"]
+  endpoint_url = config["b2_endpoint_url"]
+  region_name = config["b2_region_name"]
+  bucket_name = config["b2_bucket_name"]
+  archive_key = config["b2_archive_file"]
   
   #output file
   # Uses OS-agnostic temporary directory (/tmp on Linux, AppData\Local\Temp on Windows)
@@ -85,7 +85,7 @@ def Download_BlackBlaze_Data():
       tar.extractall(path=data_dir, filter="data")
 
     if not os.path.exists(final_csv_path):
-      raise FileNotFoundError(f"Extracted archive, but '{config['CSVFILE']}' was not found at {final_csv_path}.")
+      raise FileNotFoundError(f"Extracted archive, but '{config['csvfile']}' was not found at {final_csv_path}.")
 
     size_mb = os.path.getsize(final_csv_path) / (1024 * 1024)
     print(f"Dataset ready at: {final_csv_path} ({size_mb:.2f} MB)")

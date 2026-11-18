@@ -1,7 +1,8 @@
-BASE_DIR: '/content/drive/MyDrive/Colab Notebooks/Genie-ML'
-Data_DIR: '/content/drive/MyDrive/ML_datasets/neutrino_datasets/'
-CLOUD_DATA_DIR: '/content/ml_data/neutrino_datasets/'   # Used when using_colab is false
-CSVFILE: 'dune_atmo_genie_300k_dcosines_angles.csv'
+base_dir: '/content/drive/MyDrive/Colab Notebooks/Genie-ML'
+data_dir: '/content/drive/MyDrive/ML_datasets/neutrino_datasets/'
+cloud_data_dir: '/content/ml_data/neutrino_datasets/'   # Used when using_colab is false
+csvfile: 'dune_atmo_genie_300k_dcosines_angles.csv'
+experiment_name: 'default'
 
 using_colab: true
 
@@ -30,8 +31,8 @@ seed: 2126
 model_save_name: 'mymodel_dir_norm.pth'
 
 #B2-download-specifics
-B2_Download: false
-B2_ENDPOINT_URL: 'https://s3.us-east-005.backblazeb2.com'
-B2_REGION_NAME: 'us-east-005'
-B2_BUCKET_NAME: 'TS-001'
-B2_ARCHIVE_FILE: 'neutrino_data/dune_atmo_genie_300k_dcosines_angles.csv.tar.gz'
+b2_download: false
+b2_endpoint_url: 'https://s3.us-east-005.backblazeb2.com'
+b2_region_name: 'us-east-005'
+b2_bucket_name: 'TS-001'
+b2_archive_file: 'neutrino_data/dune_atmo_genie_300k_dcosines_angles.csv.tar.gz'

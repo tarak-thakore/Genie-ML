@@ -52,7 +52,7 @@ def main():
         print(f"Epoch {epoch+1:02d}: Train Loss={train_loss:.4f} | Val Loss={val_loss:.4f}")
 
     print("Training Completed")
-    model_save_path = config['BASE_DIR'] +'/' + config['model_save_name']
+    model_save_path = config['base_dir'] +'/' + config['model_save_name']
     # Save the model weights
     torch.save(model.state_dict(), model_save_path)
     print(f"Model weights saved to {model_save_path}")

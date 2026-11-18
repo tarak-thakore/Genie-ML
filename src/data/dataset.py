@@ -9,7 +9,7 @@ class NeutrinoDataSet(Dataset):
     def __init__(self, config: dict, device: str = "cpu", hoard_on_gpu: bool = False) -> None:
         super().__init__()
 
-        csvfile = os.path.join(config['Data_DIR'], config['CSVFILE'])
+        csvfile = os.path.join(config['data_dir'], config['csvfile'])
         branches_to_read = (config['branches_scalar_selected'] + 
                             config['branches_vector_selected'] + 
                             config['branches_target_selected'] + 

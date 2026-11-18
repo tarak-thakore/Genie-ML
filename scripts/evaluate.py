@@ -138,7 +138,7 @@ def main():
   ).to(device)
 
   try:
-    model_save_path = config['BASE_DIR'] +'/' + config['model_save_name']
+    model_save_path = config['base_dir'] +'/' + config['model_save_name']
     # Load the model weights
     if device == 'cpu':
       model.load_state_dict(torch.load(model_save_path, map_location=torch.device('cpu')))
