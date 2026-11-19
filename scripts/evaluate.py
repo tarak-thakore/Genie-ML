@@ -96,64 +96,47 @@ def evaluate_regressor(true_p4, pred_p4, target_names=None):
     plt.tight_layout()
     plt.show()
 
-def plot_residuals(true_vals, pred_vals, title='Resolution', xlabel='Residual', xlim=None, color='skyblue'):
+def plot_residuals(pred_vals, true_vals, target_names=None, title='Residuals', xlabel='Residual (Pred - True)', color='blue'):
+    import matplotlib.pyplot as plt
+    import torch
+    import numpy as np
+    
+    if isinstance(pred_vals, torch.Tensor):
+        pred_vals = pred_vals.detach().cpu().numpy()
+    if isinstance(true_vals, torch.Tensor):
+        true_vals = true_vals.detach().cpu().numpy()
+        
     residuals = pred_vals - true_vals
-    fig = plt.figure(figsize=(10, 6))
-    plt.hist(residuals, bins=100, density=True, alpha=0.7, color=color, edgecolor='black')
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel('Probability Density')
-    plt.grid(True, linestyle='--', alpha=0.6)
     
-    mean_res = np.mean(residuals)
-    std_res = np.std(residuals)
-    plt.axvline(mean_res, color='red', linestyle='dashed', linewidth=1, label=f'Mean: {mean_res:.3f}')
-    plt.axvline(0, color='gray', linestyle='dotted', linewidth=1, label='Perfect Prediction (0)')
-    plt.text(0.5, 0.8 * plt.gca().get_ylim()[1], f'Std: {std_res:.3f}', fontsize=12, fontweight='bold')
-    plt.legend()
-    
-    if xlim:
-        plt.xlim(xlim)
-
-
-def main():
-  parser = argparse.ArgumentParser(description='Train Neutrino Transformer Model')
-  parser.add_argument('--config', type=str, default='./config/config.yaml',
-                      help='Path to the YAML configuration file (default: ./config/config.yaml)')
-  args = parser.parse_args()
-  with open(args.config, 'r') as f:
-      config = yaml.safe_load(f)
-
-  device = "cuda" if torch.cuda.is_available() else "cpu"
-
-  dataset = NeutrinoDataSet(config, device=device, hoard_on_gpu=True)
-  _,_,test_dataloader = get_dataloaders(dataset,config['batch_size'],config['seed'])
-      
-  model = NeutrinoTransformer(
-      num_particle_features=4,
-      num_global_features=len(config['branches_scalar_selected']),
-      d_model=128,
-      num_classes=3,
-      num_layers=5
-  ).to(device)
-
-  try:
-    model_save_path = config['base_dir'] +'/' + config['model_save_name']
-    # Load the model weights
-    if device == 'cpu':
-      model.load_state_dict(torch.load(model_save_path, map_location=torch.device('cpu')))
+    if len(residuals.shape) > 1 and residuals.shape[1] > 1:
+        # Multi-dimensional targets: plot subplots for each
+        num_features = residuals.shape[1]
+        cols = 2
+        rows = (num_features + 1) // 2
+        fig, axs = plt.subplots(rows, cols, figsize=(12, 4 * rows))
+        axs = axs.flatten()
+        colors = ['blue', 'orange', 'green', 'red', 'purple', 'brown', 'pink', 'gray']
+        
+        for i in range(num_features):
+            name = target_names[i] if (target_names and i < len(target_names)) else f'Feature {i}'
+            c = colors[i % len(colors)]
+            axs[i].hist(residuals[:, i], bins=100, density=True, alpha=0.7, color=c, edgecolor='black')
+            axs[i].set_title(f'Residuals for {name}')
+            axs[i].set_xlabel(xlabel)
+            axs[i].set_ylabel('Density')
+            axs[i].grid(True, linestyle='--', alpha=0.5)
+            
+        # Hide extra subplots if any
+        for j in range(num_features, len(axs)):
+            axs[j].axis('off')
+            
+        plt.tight_layout()
+        plt.show()
     else:
-      model.load_state_dict(torch.load(model_save_path))
-
-      print(f'Model weights loaded from {model_save_path}')
-  except FileNotFoundError:
-     print(f'Model weights not found at {model_save_path}. Skipping loading.')
-
-  # Get predictions for the holdout set
-  test_pred_p4, test_pred_flavor = get_predictions(config,test_dataloader, model, device)
-
-  print(f"Shape of holdout regression predictions: {test_pred_p4.shape}")
-  print(f"Shape of holdout classification predictions: {test_pred_flavor.shape}")
-  
-if __name__=='__main__':
-    main()
+        fig = plt.figure(figsize=(10, 6))
+        plt.hist(residuals, bins=100, density=True, alpha=0.7, color=color, edgecolor='black')
+        plt.title(title)
+        plt.xlabel(xlabel)
+        plt.ylabel('Density')
+        plt.grid(True, linestyle='--', alpha=0.5)
+        plt.show()
