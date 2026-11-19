@@ -23,6 +23,7 @@ branches_target_selected:
   - 'nu_dcosy_truth'
   - 'nu_dcosz_truth'
   - 'nuPDG_truth'
+cc_nu_mu_only: false  
 train_model: true
 batch_size: 512
 learning_rate: 0.001

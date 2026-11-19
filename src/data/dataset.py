@@ -62,7 +62,12 @@ class NeutrinoDataSet(Dataset):
             pl.col(reference_col).list.gather(indices, null_on_oob=True).list.eval(pl.element().is_null()).alias("attention_mask")
         ])
 
-        self.df_neutrino = self.df_neutrino.filter((pl.col('ccnc_truth') == 0) & (pl.col('nuPDG_truth').abs() == 14))
+        # Select only CC nu_mu
+        if config['cc_nu_mu_only']:
+          self.df_neutrino = self.df_neutrino.filter((pl.col('ccnc_truth') == 0) & (pl.col('nuPDG_truth').abs() == 14))
+          print('CC nu_mu only sample')
+        else:
+          print('CC, NC, all flavours included in the sample')
 
         self.df_neutrino = self.df_neutrino.with_columns(
             pl.when(pl.col("nuPDG_truth").abs() == 12).then(pl.lit(0))
