@@ -14,6 +14,8 @@ from src.data.dataset import NeutrinoDataSet
 from src.data.dataloader import get_dataloaders
 from src.models.model import NeutrinoTransformer
 
+# import this script in a jupyter notebook to make visualization plots
+
 def save_model_weights(model, filepath):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     torch.save(model.state_dict(), filepath)
@@ -96,7 +98,7 @@ def evaluate_regressor(true_p4, pred_p4, target_names=None):
     plt.tight_layout()
     plt.show()
 
-def plot_residuals(pred_vals, true_vals, target_names=None, title='Residuals', xlabel='Residual (Pred - True)', color='blue'):
+def plot_residuals(true_vals, pred_vals, target_names=None, title='Residuals', xlabel='Residual (Pred - True)', color='blue'):
     import matplotlib.pyplot as plt
     import torch
     import numpy as np
