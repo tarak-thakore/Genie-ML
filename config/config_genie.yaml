@@ -1,0 +1,37 @@
+base_dir: '/content/drive/MyDrive/Colab Notebooks/Genie-ML'
+data_dir: '/content/drive/MyDrive/ML_datasets/neutrino_datasets/'
+cloud_data_dir: '/content/ml_data/neutrino_datasets/'   # Used when using_colab is false
+csvfile: 'AtmoNu_hA_BR_wAngles_1M.csv'
+experiment_name: 'default'
+
+using_colab: true
+
+max_particles: 20
+branches_scalar_selected:
+  - 'Final_State_Lepton_Energy'
+branches_scalar_filter:
+branches_vector_selected:
+  - 'Final_State_Particles_Energy'
+  - 'Final_State_Particles_Momentum_X'
+  - 'Final_State_Particles_Momentum_Y'
+  - 'Final_State_Particles_Momentum_Z'
+branches_target_selected:
+  - 'Initial_State_Neutrino_Energy'
+  - 'Initial_State_Neutrino_Momentum_X'
+  - 'Initial_State_Neutrino_Momentum_Y'
+  - 'Initial_State_Neutrino_Momentum_Z'
+  - 'Initial_State_Neutrino_PDG'
+cc_nu_mu_only: false
+train_model: true
+batch_size: 512
+learning_rate: 0.001
+epochs: 25
+seed: 2126
+model_save_name: 'mymodel_dir_norm.pth'
+
+#B2-download-specifics
+b2_download: false
+b2_endpoint_url: 'https://s3.us-east-005.backblazeb2.com'
+b2_region_name: 'us-east-005'
+b2_bucket_name: 'TS-001'
+b2_archive_file: 'neutrino_data/AtmoNu_hA_BR_wAngles_1M.csv.tar.gz'
